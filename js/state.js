@@ -6,6 +6,7 @@
 // SUPABASE SETUP & GLOBALS
 // ==========================================
 let currentUser = null;
+let authenticatedUser = null;
 let currentRecipeIndex = null;
 let editingMealIndex = null;
 let editingFavoriteIndex = null;
@@ -26,5 +27,7 @@ let appState = {
     dailyLogId: null,
     geminiApiKey: null,
     displayName: '',
-    petChoice: 'takkie'
+    petChoice: 'takkie',
+    isAdmin: false,
+    adminUsers: []
 };

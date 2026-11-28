@@ -77,3 +77,49 @@ header {
 .tab-content.active {
     display: block;
 }
+
+/* Beheerder-balk om van gebruiker te wisselen */
+.admin-user-bar {
+    background-color: #FFF3CD;
+    border-bottom: 3px solid var(--border-color);
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.admin-user-bar.admin-impersonating {
+    background-color: #FFD166;
+}
+
+.admin-user-label {
+    white-space: nowrap;
+    color: var(--text-main);
+}
+
+.admin-user-select {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0 !important;
+    padding: 4px 8px !important;
+    font-size: 0.78rem !important;
+    font-weight: 700;
+    border: 2px solid var(--border-color) !important;
+    border-radius: 8px !important;
+    background: white !important;
+}
+
+.admin-reset-btn {
+    background: white;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 1px 1px 0px var(--border-color);
+}

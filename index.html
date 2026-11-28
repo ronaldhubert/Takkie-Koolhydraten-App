@@ -14,14 +14,14 @@
     <!-- Supabase Config -->
     <script src="supabase-config.js"></script>
 
-    <link rel="stylesheet" href="css/base.css?v=20261128a">
-    <link rel="stylesheet" href="css/auth.css?v=20261128a">
-    <link rel="stylesheet" href="css/layout.css?v=20261128a">
-    <link rel="stylesheet" href="css/pets.css?v=20261128a">
-    <link rel="stylesheet" href="css/widgets.css?v=20261128a">
-    <link rel="stylesheet" href="css/cards.css?v=20261128a">
-    <link rel="stylesheet" href="css/components.css?v=20261128a">
-    <link rel="stylesheet" href="css/history.css?v=20261128a">
+    <link rel="stylesheet" href="css/base.css?v=20261128b">
+    <link rel="stylesheet" href="css/auth.css?v=20261128b">
+    <link rel="stylesheet" href="css/layout.css?v=20261128b">
+    <link rel="stylesheet" href="css/pets.css?v=20261128b">
+    <link rel="stylesheet" href="css/widgets.css?v=20261128b">
+    <link rel="stylesheet" href="css/cards.css?v=20261128b">
+    <link rel="stylesheet" href="css/components.css?v=20261128b">
+    <link rel="stylesheet" href="css/history.css?v=20261128b">
 </head>
 <body>
 
@@ -71,6 +71,13 @@
                 <button id="btn-logout" style="background: none; border: 2px solid white; color: white; border-radius: 8px; padding: 4px 8px; font-family: 'Fredoka'; cursor: pointer; font-weight: bold;">Uitloggen</button>
             </div>
         </header>
+
+        <!-- Beheerder balk: alleen zichtbaar als is_admin = true in de database -->
+        <div id="admin-user-bar" class="admin-user-bar" style="display: none;">
+            <span class="admin-user-label">🔑 Beheerder:</span>
+            <select id="admin-user-select" class="admin-user-select" aria-label="Selecteer gebruiker om te bekijken of te beheren"></select>
+            <button type="button" id="btn-admin-reset-self" class="admin-reset-btn" style="display: none;" title="Terug naar je eigen account">↩️ Zelf</button>
+        </div>
 
     <!-- Menuknoppen bovenaan geplaatst -->
     <nav class="top-nav">
@@ -622,19 +629,19 @@
     </div>
 </div>
 
-<script src="js/state.js?v=20261128a"></script>
-<script src="js/quotes.js?v=20261128a"></script>
-<script src="js/utils.js?v=20261128a"></script>
-<script src="js/auth.js?v=20261128a"></script>
-<script src="js/data.js?v=20261128a"></script>
-<script src="js/meals.js?v=20261128a"></script>
-<script src="js/favorites.js?v=20261128a"></script>
-<script src="js/nutrition-db.js?v=20261128a"></script>
-<script src="js/ai.js?v=20261128a"></script>
-<script src="js/recipes.js?v=20261128a"></script>
-<script src="js/history.js?v=20261128a"></script>
-<script src="js/ui.js?v=20261128a"></script>
-<script src="js/main.js?v=20261128a"></script>
+<script src="js/state.js?v=20261128b"></script>
+<script src="js/quotes.js?v=20261128b"></script>
+<script src="js/utils.js?v=20261128b"></script>
+<script src="js/auth.js?v=20261128b"></script>
+<script src="js/data.js?v=20261128b"></script>
+<script src="js/meals.js?v=20261128b"></script>
+<script src="js/favorites.js?v=20261128b"></script>
+<script src="js/nutrition-db.js?v=20261128b"></script>
+<script src="js/ai.js?v=20261128b"></script>
+<script src="js/recipes.js?v=20261128b"></script>
+<script src="js/history.js?v=20261128b"></script>
+<script src="js/ui.js?v=20261128b"></script>
+<script src="js/main.js?v=20261128b"></script>
 
 </body>
 </html>

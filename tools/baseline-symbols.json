@@ -1,5 +1,6 @@
 [
   "currentUser",
+  "authenticatedUser",
   "currentRecipeIndex",
   "editingMealIndex",
   "editingFavoriteIndex",
@@ -31,6 +32,8 @@
   "calculateStreak",
   "getDefaultDisplayName",
   "loadDateLog",
+  "loadAdminUsersList",
+  "switchActiveUserAsAdmin",
   "loadUserData",
   "addPoints",
   "updateWater",
@@ -150,6 +153,7 @@
   "celebrateHomePet",
   "startHomePetAmbientLoop",
   "updateSlidersLive",
+  "renderAdminUserBar",
   "renderApp",
   "initNavEvents",
   "initProfileEvents"

@@ -180,7 +180,40 @@ function updateSlidersLive() {
     document.getElementById('slider-kcal-val').innerText = document.getElementById('slider-kcal').value + ' kcal';
 }
 
+function renderAdminUserBar() {
+    const barEl = document.getElementById('admin-user-bar');
+    const selectEl = document.getElementById('admin-user-select');
+    const resetBtn = document.getElementById('btn-admin-reset-self');
+    if (!barEl || !selectEl) return;
+
+    if (!appState.isAdmin || !authenticatedUser) {
+        barEl.style.display = 'none';
+        return;
+    }
+
+    barEl.style.display = 'flex';
+    const isImpersonating = currentUser && authenticatedUser && currentUser.id !== authenticatedUser.id;
+    barEl.classList.toggle('admin-impersonating', !!isImpersonating);
+    if (resetBtn) {
+        resetBtn.style.display = isImpersonating ? 'inline-block' : 'none';
+    }
+
+    const users = Array.isArray(appState.adminUsers) && appState.adminUsers.length > 0
+        ? appState.adminUsers
+        : [{ id: authenticatedUser.id, email: authenticatedUser.email || '', display_name: appState.displayName || 'Mijn account' }];
+
+    selectEl.innerHTML = users.map(u => {
+        const isSelf = u.id === authenticatedUser.id;
+        const label = u.email
+            ? `${u.display_name ? u.display_name + ' (' + u.email + ')' : u.email}${isSelf ? ' — Jij' : ''}`
+            : `${u.display_name || u.id}${isSelf ? ' — Jij' : ''}`;
+        const selected = currentUser && u.id === currentUser.id ? ' selected' : '';
+        return `<option value="${escapeHtml(u.id)}"${selected}>${escapeHtml(label)}</option>`;
+    }).join('');
+}
+
 function renderApp() {
+    renderAdminUserBar();
     if (document.getElementById('display-points')) document.getElementById('display-points').innerText = appState.points;
     if (document.getElementById('points-display')) document.getElementById('points-display').innerText = "Punten: " + appState.points + " pt";
 
@@ -423,6 +456,24 @@ function renderApp() {
 
 function initNavEvents() {
     startHomePetAmbientLoop();
+
+    if (document.getElementById('admin-user-select')) {
+        document.getElementById('admin-user-select').addEventListener('change', async (e) => {
+            const targetId = e.target.value;
+            if (typeof switchActiveUserAsAdmin === 'function') {
+                await switchActiveUserAsAdmin(targetId);
+            }
+        });
+    }
+
+    if (document.getElementById('btn-admin-reset-self')) {
+        document.getElementById('btn-admin-reset-self').addEventListener('click', async () => {
+            if (authenticatedUser && typeof switchActiveUserAsAdmin === 'function') {
+                await switchActiveUserAsAdmin(authenticatedUser.id);
+            }
+        });
+    }
+
     document.querySelectorAll('.nav-item').forEach(btn => {
         btn.addEventListener('click', (e) => switchTab(e.currentTarget.getAttribute('data-tab')));
     });

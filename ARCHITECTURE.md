@@ -103,6 +103,7 @@ Elk tabblad is een `<div id="tab-...">`. `switchTab('naam')` in `js/ui.js` toont
 | `supabase-push-setup.sql` | Tabel `push_subscriptions` |
 | `supabase-push-trigger.sql` | Trigger die de Edge Function `send-push` aanroept bij een nieuw bericht |
 | `supabase-food-products.sql` | Zelfgroeiende tabel `food_products` voor gedeelde producten uit NEVO, Open Food Facts en Gemini AI |
+| `supabase-admin-setup.sql` | Kolom `is_admin` op `profiles`, functie `admin_list_users()` en RLS-policies zodat een beheerder onder een andere gebruiker kan werken |
 
 Tabellen die de app gebruikt: `profiles`, `daily_logs`, `meals`, `recipes`, `saved_items`, `food_products`, `app_settings`, `teams`, `team_messages`, `push_subscriptions`. Een wijziging aan de database vraagt altijd een bijbehorend `supabase-*.sql`-bestand in de root, dat de gebruiker zelf in de Supabase SQL Editor uitvoert.
 

@@ -21,6 +21,7 @@ async function checkUser() {
     if (passwordRecoveryMode && session) {
         showRecoveryForm();
     } else if (session) {
+        authenticatedUser = session.user;
         currentUser = session.user;
         showApp();
         await loadUserData();
@@ -35,14 +36,20 @@ async function checkUser() {
         }
         if (passwordRecoveryMode) return;
         if (session) {
-            const isDifferentUser = !currentUser || currentUser.id !== session.user.id;
-            currentUser = session.user;
+            const isDifferentAuthUser = !authenticatedUser || authenticatedUser.id !== session.user.id;
+            authenticatedUser = session.user;
+            if (isDifferentAuthUser) {
+                currentUser = session.user;
+            }
             showApp();
-            if (isDifferentUser) {
+            if (isDifferentAuthUser) {
                 await loadUserData();
             }
         } else {
+            authenticatedUser = null;
             currentUser = null;
+            appState.isAdmin = false;
+            appState.adminUsers = [];
             showAuth();
         }
     });
