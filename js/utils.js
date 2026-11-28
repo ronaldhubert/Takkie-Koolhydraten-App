@@ -95,7 +95,7 @@ function findInsertTarget(anchor) {
         return grid;
     }
     // Als de knop in een lijst-item of kaartje zit
-    const card = anchor.closest('.meal-item, .recipe-card, .member-card');
+    const card = anchor.closest('.meal-item, .recipe-card');
     if (card) return card;
     // Als de knop in een horizontale flex-rij zit
     const parent = anchor.parentElement;

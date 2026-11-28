@@ -54,9 +54,9 @@ let errors = 0;
 const fail = (msg) => { errors++; console.error('FOUT: ' + msg); };
 
 // 1. Syntax
-for (const f of JS_ORDER.concat(['sw.js'])) {
+for (const f of JS_ORDER) {
     const p = path.join(ROOT, f);
-    if (!fs.existsSync(p)) { if (f !== 'sw.js') fail('ontbreekt: ' + f); continue; }
+    if (!fs.existsSync(p)) { fail('ontbreekt: ' + f); continue; }
     try { execFileSync(process.execPath, ['--check', p], { stdio: 'pipe' }); }
     catch (e) { fail('syntaxfout in ' + f + '\n' + String(e.stderr || e.message)); }
 }

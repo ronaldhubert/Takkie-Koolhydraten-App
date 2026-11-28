@@ -1,6 +1,6 @@
 # Architectuur: Takkie & Siep's Keto Tracker
 
-Een webapp zonder build-stap: gewone HTML, CSS en JavaScript, met Supabase (Auth, Postgres, Realtime, Edge Functions) als backend. Gehost op GitHub Pages. De tekst in de app is Nederlands.
+Een webapp zonder build-stap: gewone HTML, CSS en JavaScript, met Supabase (Auth, Postgres) als backend. Gehost op GitHub Pages. De tekst in de app is Nederlands.
 
 > **Voor AI-assistenten:** lees dit bestand eerst, open daarna alleen het ene `js/`- of `css/`-bestand dat bij de taak hoort. Draai na elke wijziging `node tools/check.js`.
 
@@ -10,10 +10,8 @@ Een webapp zonder build-stap: gewone HTML, CSS en JavaScript, met Supabase (Auth
 index.html          HTML van alle tabbladen + <link>/<script>-tags (geen CSS of logica)
 css/                opmaak, opgesplitst per onderdeel
 js/                 alle logica, opgesplitst per onderdeel
-sw.js               service worker (Web Push)
 manifest.json       PWA-gegevens
 supabase-config.js  Supabase-URL en publieke key (blijft in de root)
-supabase/functions/send-push/index.ts   Edge Function voor Web Push
 supabase-*.sql      SQL-scripts voor Supabase (zie "Database")
 tools/check.js      controlescript (zie "Controleren")
 ```
@@ -30,14 +28,14 @@ Alle bestanden in `js/` zijn **klassieke scripts**. Ze delen één globale scope
 | 2 | `js/quotes.js` | Data: motiverende quotes |
 | 3 | `js/utils.js` | Datum-, tekst- en gram-hulpfuncties |
 | 4 | `js/auth.js` | Inloggen, registreren, wachtwoord vergeten/herstel, `checkUser`, `initAuthEvents` |
-| 5 | `js/data.js` | Gebruikersdata laden en opslaan, streak, punten, water, `saveMeal`, `saveRecipe`, profieldoelen |
-| 6 | `js/meals.js` | Gelogde maaltijd/drank wijzigen en verwijderen; formulieren om nieuwe te loggen (`initMealEvents`, `initLogEvents`) |
+| 5 | `js/data.js` | Gebruikersdata laden en opslaan, beheerder-impersonatie, streak, punten, water, `saveMeal`, `saveRecipe`, profieldoelen |
+| 6 | `js/meals.js` | Gelogde maaltijd/drank wijzigen en verwijderen; 3-staps wizard om nieuwe te loggen (`initMealEvents`, `initLogEvents`) |
 | 7 | `js/favorites.js` | Favorieten (`saved_items`) beheren (`initFavoriteEvents`) |
 | 8 | `js/nutrition-db.js` | Nederlandse voedingsdatabase (RIVM NEVO-online referentie, Open Food Facts zoeker, zelfgroeiende Supabase `food_products` tabel & directe autocomplete, `initNutritionSearchEvents`) |
 | 9 | `js/ai.js` | Gemini AI: interactieve dialoog voor macro-analyse (verankerd op NEVO-cijfers, met vervolgvragen & snelknoppen voor gram, ml, plakjes, aantal), receptgeneratie, lokale fallback |
 | 10 | `js/recipes.js` | Receptenboek: receptpagina, bewerken, verwijderen, "Bedenk een recept" (`initRecipeEvents`) |
-| 11 | `js/history.js` | Logboek met grafieken: weken, dagen, dagdetails |
-| 12 | `js/ui.js` | Tabbladen (`switchTab`), quotes tonen, level, sliders, `renderApp` (`initNavEvents`, `initProfileEvents`) |
+| 11 | `js/history.js` | Logboek met grafieken: weken, dagen, dagdetails en PDF-export |
+| 12 | `js/ui.js` | Tabbladen (`switchTab`), quotes tonen, beheerder-balk, sliders, `renderApp` (`initNavEvents`, `initProfileEvents`) |
 | 13 | `js/main.js` | **Laatste.** Roept alle `init...Events()` aan op `DOMContentLoaded` en daarna `checkUser()` |
 
 Functies worden pas tijdens het gebruik aangeroepen, dus de volgorde doet er vooral toe voor top-level `let`/`const` en voor `main.js`, dat als laatste moet staan.
@@ -48,15 +46,16 @@ Alles wat de app onthoudt staat in `appState` (`js/state.js`):
 
 | Veld | Betekenis |
 |---|---|
-| `meals`, `recipes`, `savedItems` | Maaltijden van vandaag, receptenboek, favorieten |
-| `water`, `dailyLogId` | Glazen water vandaag en het id van de `daily_logs`-rij |
+| `meals`, `yesterdayMeals`, `recipes`, `savedItems`, `foodProducts` | Maaltijden van actieve dag en dag ervoor, receptenboek, favorieten, gedeelde producten |
+| `activeDate`, `returnToHistoryDay` | Actieve datum op Home (`null` = vandaag) en terugkeer-vlag vanuit het logboek |
+| `water`, `dailyLogId` | Glazen water op de actieve dag en het id van de `daily_logs`-rij |
 | `goals` | `{ carbs, fat, protein, kcal }` |
-| `points`, `streak` | Punten (bepalen het level) en streak |
+| `points`, `streak` | Punten en streak |
 | `displayName`, `petChoice` | Naam en icoon (`takkie` of `siepie`) |
-| `teamId`, `team`, `teamMembers`, `teamStreak`, `teamMessages` | Clubje-gegevens |
-| `geminiApiKey` | API-key uit Supabase `app_settings` |
+| `isAdmin`, `adminUsers` | Beheerder-status (`profiles.is_admin`) en lijst van gebruikers om onder te werken |
+| `geminiApiKey` | API-key uit profiel of Supabase `app_settings` |
 
-Daarnaast zijn er losse globale variabelen voor wat er wordt bewerkt: `currentUser`, `currentRecipeIndex`, `editingMealIndex`, `editingFavoriteIndex`, `previousTabBeforeFavorites`, `teamRealtimeChannel`. Ze staan in `js/state.js`, behalve enkele die bij één onderdeel horen (bijvoorbeeld `editingRecipeIndex` in `js/recipes.js`).
+Daarnaast zijn er losse globale variabelen voor wat er wordt bewerkt: `currentUser`, `authenticatedUser`, `currentRecipeIndex`, `editingMealIndex`, `editingFavoriteIndex`, `previousTabBeforeFavorites`. Ze staan in `js/state.js`, behalve enkele die bij één onderdeel horen (bijvoorbeeld `editingRecipeIndex` in `js/recipes.js`).
 
 ## Regels voor wijzigingen
 
@@ -69,7 +68,7 @@ Daarnaast zijn er losse globale variabelen voor wat er wordt bewerkt: `currentUs
    - voeg de `<script>`-tag toe in `index.html`, op dezelfde plek in de volgorde (vóór `ui.js` en `main.js`).
 5. **Geen dubbele namen:** alle bestanden delen één globale scope. Twee `function escapeHtml` of twee `let appState` breken de app. `tools/check.js` meldt dit.
 6. **Opmaak:** voeg CSS toe aan het `css/`-bestand van het onderdeel. De volgorde van de `<link>`-tags is bewust gekozen (later wint bij gelijke specificiteit); wijzig die niet.
-7. **Cache:** na een wijziging hoort het versienummer in alle `?v=...` van `index.html` omhoog (nu `20261120a`). Gebruik overal hetzelfde nummer, zodat een telefoon niet oude en nieuwe bestanden mengt.
+7. **Cache:** na een wijziging hoort het versienummer in alle `?v=...` van `index.html` omhoog (nu `20261128c`). Gebruik overal hetzelfde nummer, zodat een telefoon niet oude en nieuwe bestanden mengt.
 8. **Teksten:** de app is Nederlands, en zo ook de commentaarregels. Gebruik UTF-8 zonder BOM.
 
 ## CSS (`css/`)
@@ -80,17 +79,16 @@ De volgorde is zoals in `index.html`. Bestanden zijn aaneengesloten stukken van 
 |---|---|
 | `base.css` | Lettertype, kleurvariabelen (`:root`), body, telefoon-container |
 | `auth.css` | Inlogscherm |
-| `layout.css` | Header, bovennavigatie, contentgebied, tabbladen |
+| `layout.css` | Header, beheerder-balk, bovennavigatie, contentgebied, tabbladen |
 | `pets.css` | Takkie & Siepie: avatars en tekstballonnen |
-| `widgets.css` | Widgets, voortgangsbalken, waterdruppels |
+| `widgets.css` | Widgets, voortgangsbalken, waterdruppels, dagkiezer |
 | `cards.css` | Lijstitems, receptkaarten, macro-badges |
-| `components.css` | Knoppen, invoervelden, quote-kaart, checkboxen |
-| `team.css` | Clubje en chat |
+| `components.css` | Knoppen, invoervelden, 3-staps wizard, autocomplete, quote-kaart, checkboxen |
 | `history.css` | Logboek-grafieken |
 
 ## Tabbladen in `index.html`
 
-Elk tabblad is een `<div id="tab-...">`. `switchTab('naam')` in `js/ui.js` toont `#tab-naam`. De tabbladen: `home`, `recipes`, `recipe-detail`, `add-recipe`, `edit-recipe`, `log`, `log-drink`, `edit-meal`, `favorites`, `edit-favorite`, `history`, `team`, `quotes`, `profile`. De opmerkingen `<!-- TAB ... -->` in de HTML markeren het begin van elk tabblad.
+Elk tabblad is een `<div id="tab-...">`. `switchTab('naam')` in `js/ui.js` toont `#tab-naam`. De tabbladen: `home`, `recipes`, `recipe-detail`, `add-recipe`, `edit-recipe`, `log`, `log-drink`, `edit-meal`, `favorites`, `edit-favorite`, `history`, `quotes`, `profile`. De opmerkingen `<!-- TAB ... -->` in de HTML markeren het begin van elk tabblad.
 
 `renderApp()` in `js/ui.js` tekent het hoofdscherm opnieuw vanuit `appState`. Roep het aan na een wijziging in `appState`.
 
@@ -98,14 +96,10 @@ Elk tabblad is een `<div id="tab-...">`. `switchTab('naam')` in `js/ui.js` toont
 
 | Bestand | Doel |
 |---|---|
-| `supabase-teams-setup.sql` | Tabellen `teams` en `team_messages`, profielkolommen, rechten, Realtime |
-| `supabase-direct-messages.sql` | Kolom `recipient_id` voor privéberichten en de bijbehorende rechten |
-| `supabase-push-setup.sql` | Tabel `push_subscriptions` |
-| `supabase-push-trigger.sql` | Trigger die de Edge Function `send-push` aanroept bij een nieuw bericht |
 | `supabase-food-products.sql` | Zelfgroeiende tabel `food_products` voor gedeelde producten uit NEVO, Open Food Facts en Gemini AI |
 | `supabase-admin-setup.sql` | Kolom `is_admin` op `profiles`, functie `admin_list_users()` en RLS-policies zodat een beheerder onder een andere gebruiker kan werken |
 
-Tabellen die de app gebruikt: `profiles`, `daily_logs`, `meals`, `recipes`, `saved_items`, `food_products`, `app_settings`, `teams`, `team_messages`, `push_subscriptions`. Een wijziging aan de database vraagt altijd een bijbehorend `supabase-*.sql`-bestand in de root, dat de gebruiker zelf in de Supabase SQL Editor uitvoert.
+Tabellen die de app gebruikt: `profiles`, `daily_logs`, `meals`, `recipes`, `saved_items`, `food_products`, `app_settings`. Een wijziging aan de database vraagt altijd een bijbehorend `supabase-*.sql`-bestand in de root, dat de gebruiker zelf in de Supabase SQL Editor uitvoert.
 
 ## Controleren
 
@@ -120,7 +114,7 @@ Het script controleert:
 4. dat elk `onclick="naam("` naar een bestaande functie verwijst;
 5. dat alle scripts samen laden in een nep-browser en alle `init...Events()`-functies draaien zonder fout.
 
-Het script kan **niet** controleren of een knop goed werkt of er goed uitziet. Dat vraagt een test in de browser, bij voorkeur met twee accounts voor alles rond het clubje en de chat.
+Het script kan **niet** controleren of een knop goed werkt of er goed uitziet. Dat vraagt een test in de browser.
 
 > [!NOTE]
 > De baseline (`tools/baseline-symbols.json`) is de lijst van functies en variabelen die er **moeten** zijn. Voeg je bewust iets toe, dan hoeft er niets te gebeuren; het script meldt alleen nieuwe namen die niet op `init...Events` eindigen. Verwijder je bewust een functie, of ben je klaar met een grote wijziging, werk de baseline dan bij met `node tools/check.js --baseline`.

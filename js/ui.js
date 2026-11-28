@@ -214,7 +214,6 @@ function renderAdminUserBar() {
 
 function renderApp() {
     renderAdminUserBar();
-    if (document.getElementById('display-points')) document.getElementById('display-points').innerText = appState.points;
     if (document.getElementById('points-display')) document.getElementById('points-display').innerText = "Punten: " + appState.points + " pt";
 
     if (document.getElementById('streak-display')) document.getElementById('streak-display').innerText = "🔥 " + (appState.streak || 0) + " dagen";
