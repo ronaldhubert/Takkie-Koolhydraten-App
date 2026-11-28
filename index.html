@@ -14,15 +14,14 @@
     <!-- Supabase Config -->
     <script src="supabase-config.js"></script>
 
-    <link rel="stylesheet" href="css/base.css?v=20261124f">
-    <link rel="stylesheet" href="css/auth.css?v=20261124f">
-    <link rel="stylesheet" href="css/layout.css?v=20261124f">
-    <link rel="stylesheet" href="css/pets.css?v=20261124f">
-    <link rel="stylesheet" href="css/widgets.css?v=20261124f">
-    <link rel="stylesheet" href="css/cards.css?v=20261124f">
-    <link rel="stylesheet" href="css/components.css?v=20261124f">
-    <link rel="stylesheet" href="css/team.css?v=20261124f">
-    <link rel="stylesheet" href="css/history.css?v=20261124f">
+    <link rel="stylesheet" href="css/base.css?v=20261128a">
+    <link rel="stylesheet" href="css/auth.css?v=20261128a">
+    <link rel="stylesheet" href="css/layout.css?v=20261128a">
+    <link rel="stylesheet" href="css/pets.css?v=20261128a">
+    <link rel="stylesheet" href="css/widgets.css?v=20261128a">
+    <link rel="stylesheet" href="css/cards.css?v=20261128a">
+    <link rel="stylesheet" href="css/components.css?v=20261128a">
+    <link rel="stylesheet" href="css/history.css?v=20261128a">
 </head>
 <body>
 
@@ -77,17 +76,10 @@
     <nav class="top-nav">
         <button class="nav-item active" data-tab="home"><span>🏠</span>Home</button>
         <button class="nav-item" data-tab="recipes"><span>📖</span>Recepten</button>
-        <button class="nav-item" data-tab="team" style="position: relative;"><span>🐾</span>Clubje<i id="nav-team-badge" class="nav-badge" style="display:none;">!</i></button>
         <button class="nav-item" data-tab="quotes"><span>❤️</span>Quotes</button>
         <button class="nav-item" data-tab="history"><span>📊</span>Logboek</button>
         <button class="nav-item" data-tab="profile"><span>⚙️</span>Profiel</button>
     </nav>
-
-    <!-- Visuele highlight banner als een groepslid de Opkikker / Noodknop indrukt -->
-    <div id="global-sos-banner" class="sos-highlight-banner">
-        <span id="global-sos-text">❤️ Een clubgenootje kan nu wel wat lieve woordjes gebruiken!</span>
-        <button class="btn" id="btn-goto-sos-chat" style="padding: 4px 10px; font-size: 0.75rem; background: var(--accent-yellow);">Stuur liefs 🐾</button>
-    </div>
 
     <div class="content">
         <!-- TAB 1: DASHBOARD -->
@@ -221,7 +213,6 @@
                 </div>
 
                 <button class="btn btn-primary" id="btn-log-recipe" style="width: 100%; margin-top: 14px;">🍽️ Eet dit recept vandaag (+10 pt)</button>
-                <button class="btn btn-ai" id="btn-share-recipe-team" style="width: 100%; margin-top: 10px;">🐾 Deel met mijn clubje</button>
                 <div class="btn-grid" style="margin-top: 10px;">
                     <button class="btn" id="btn-edit-recipe-detail" style="background-color: var(--accent-yellow);">✏️ Bewerken</button>
                     <button class="btn" id="btn-delete-recipe-detail" style="background-color: #FFEEEE; color: var(--takkie-red);">🗑️ Verwijderen</button>
@@ -567,122 +558,6 @@
             </div>
         </div>
 
-        <!-- TAB: TEAMS & HUISKAMER CHAT ("Takkie's Roeleketoe Clubjes") -->
-        <div id="tab-team" class="tab-content">
-            <!-- WEERGAVE ZONDER ACTIEF CLUBJE -->
-            <div id="team-no-group">
-                <div class="pets-box" style="background-color: #FFF9E6;">
-                    <div class="pets-avatars">
-                        <div class="takkie-avatar" id="team-welcome-avatar"></div>
-                    </div>
-                    <div class="speech-bubble">
-                        "Samen volhouden is veel gezelliger! Maak een Roeleketoe Clubje met je maatje of sluit je aan met een code."
-                    </div>
-                </div>
-
-                <div class="widget">
-                    <h3>🐾 Jouw Naam & Maatje</h3>
-                    <label>Hoe mogen je clubgenootjes je noemen?</label>
-                    <input type="text" id="team-display-name-input" placeholder="Bijv. Ronald">
-
-                    <label>Kies jouw icoontje in het clubje:</label>
-                    <select id="team-pet-choice-input">
-                        <option value="takkie">🐶 Takkie (Vrolijke Teckel)</option>
-                        <option value="siepie">🐱 Siepie (Spinnende Kat)</option>
-                    </select>
-                </div>
-
-                <div class="widget" style="background-color: var(--bubble-bg);">
-                    <h3>✨ Nieuw Clubje Oprichten</h3>
-                    <p style="font-size: 0.82rem; color: #555; margin-top: 0;">Bedenk een gezellige naam voor jullie clubje:</p>
-                    <input type="text" id="new-team-name" placeholder="Bijv. Keto Kanjers">
-                    <button class="btn btn-primary" id="btn-create-team" style="width: 100%;">🐾 Clubje Aanmaken</button>
-                </div>
-
-                <div class="widget" style="background-color: #FFF9E6;">
-                    <h3>🤝 Meedoen met Uitnodigingscode</h3>
-                    <p style="font-size: 0.82rem; color: #555; margin-top: 0;">Heb je een code (bijv. <b>TK-4821</b>) gekregen van je maatje?</p>
-                    <input type="text" id="join-team-code" placeholder="Bijv. TK-4821" style="text-transform: uppercase;">
-                    <button class="btn btn-ai" id="btn-join-team" style="width: 100%;">💖 Lid Worden van Clubje</button>
-                </div>
-            </div>
-
-            <!-- WEERGAVE MET ACTIEF CLUBJE -->
-            <div id="team-active-group" style="display: none;">
-                <div class="widget" style="background-color: #FFF9E6;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <div>
-                            <h2 id="active-team-name" style="margin: 0; font-size: 1.15rem; color: var(--takkie-red);">🐾 Clubje</h2>
-                            <div style="font-size: 0.78rem; color: #555; font-weight: 600; margin-top: 2px;">Uitnodigingscode: <b id="active-team-code">TK-0000</b></div>
-                        </div>
-                        <button class="btn" id="btn-copy-team-code" style="padding: 6px 10px; font-size: 0.78rem; background: white;">📋 Kopieer Code</button>
-                    </div>
-                </div>
-
-                <!-- GEZAMENLIJK DASHBOARD (CO-OP DOELEN) -->
-                <div class="widget">
-                    <h3><span>🏆 Kwispel-keten (Team Streak)</span> <span id="team-streak-text" style="color: var(--takkie-red);">🔥 0 dagen</span></h3>
-                    <p style="font-size: 0.78rem; color: #666; margin: 0 0 12px 0;">Telt op als alle clubleden op een dag minimaal 1 maaltijd loggen!</p>
-
-                    <h3><span>💧 De Gezamenlijke Drinkbak</span> <span id="team-water-text" style="color: #0077b6;">0 / 8 glazen</span></h3>
-                    <div class="progress-bar-bg">
-                        <div id="team-water-bar" style="height: 100%; width: 0%; background-color: var(--accent-blue); border-right: 3px solid var(--border-color); transition: width 0.3s ease;"></div>
-                    </div>
-
-                    <h3 style="margin-top: 14px;">🐾 Onze Clubleden Vandaag</h3>
-                    <div id="team-members-list"></div>
-                </div>
-
-                <!-- DE LIEFDEVOLLE CHAT ("Takkie & Siep's Huiskamer") -->
-                <div class="widget" style="background-color: var(--bubble-bg);">
-                    <h3>💬 Takkie & Siep's Huiskamer</h3>
-
-                    <!-- De "Opkikker / Noodknop" (Siep, help me!) -->
-                    <button class="btn-sos" id="btn-team-sos">❤️ Hulp nodig (ik heb trek / een moeilijke dag)</button>
-
-                    <!-- Realtime Berichtenvenster (laatste 50) -->
-                    <div class="chat-container" id="team-chat-list"></div>
-
-                    <!-- Snelle Liefdevolle Reacties (Pootjes sturen) -->
-                    <div style="font-size: 0.78rem; font-weight: 700; margin-bottom: 4px;">🐾 Stuur direct een pootje:</div>
-                    <div class="reaction-grid">
-                        <button type="button" class="btn-reaction" data-reaction="🐾 High-paw!">🐾 High-paw!</button>
-                        <button type="button" class="btn-reaction" data-reaction="🦴 Kluifje voor jou!">🦴 Kluifje voor jou!</button>
-                        <button type="button" class="btn-reaction" data-reaction="🐟 Spinnend van trots!">🐟 Spinnend van trots!</button>
-                        <button type="button" class="btn-reaction" data-reaction="❤️ Dikke knuffel!">❤️ Dikke knuffel!</button>
-                    </div>
-
-                    <!-- Tekstbericht typen -->
-                    <div style="display: flex; gap: 8px;">
-                        <input type="text" id="team-chat-input" placeholder="Typ een lief, aanmoedigend berichtje..." style="margin-bottom: 0; flex: 1; background: white;">
-                        <button type="button" class="btn btn-primary" id="btn-send-chat" style="padding: 8px 14px;">🐾 Stuur</button>
-                    </div>
-                </div>
-
-                <!-- GEDEELDE RECEPTEN BINNEN HET TEAM -->
-                <div class="widget">
-                    <h3>📖 Gedeelde Club-Recepten</h3>
-                    <p style="font-size: 0.78rem; color: #666; margin-top: 0;">Recepten die door jullie clubje zijn gedeeld:</p>
-                    <div id="team-shared-recipes-list"></div>
-                </div>
-
-                <!-- CLUBJE PROFIEL & VERLATEN -->
-                <div class="widget" style="background-color: #FAFAFA;">
-                    <h3>⚙️ Jouw Club-instellingen</h3>
-                    <label>Jouw roepnaam in het clubje:</label>
-                    <input type="text" id="active-member-name" placeholder="Jouw naam">
-                    <label>Jouw icoontje:</label>
-                    <select id="active-member-pet">
-                        <option value="takkie">🐶 Takkie</option>
-                        <option value="siepie">🐱 Siepie</option>
-                    </select>
-                    <button class="btn" id="btn-save-member-settings" style="width: 100%; background: var(--accent-yellow); margin-bottom: 10px;">💾 Naam & Icoon Opslaan</button>
-                    <button class="btn" id="btn-enable-notifications" style="width: 100%; background: #E8F5E9; margin-bottom: 10px;">🔔 Meldingen bij nieuwe berichtjes</button>
-                    <button class="btn" id="btn-leave-team" style="width: 100%; background: #FFEEEE; color: var(--takkie-red);">🚪 Clubje vriendelijk verlaten</button>
-                </div>
-            </div>
-        </div>
-
         <!-- TAB 4: LIEFDEVOLLE QUOTES PAGINA -->
         <div id="tab-quotes" class="tab-content">
             <div class="pets-box" style="background-color: #FFF9E6;">
@@ -730,14 +605,6 @@
                 <input type="range" id="slider-kcal" min="1200" max="3500" step="50" value="2000">
             </div>
 
-            <div class="widget">
-                <h3>🐾 Clubje</h3>
-                <label class="checkbox-label" style="margin: 0;">
-                    <input type="checkbox" id="setting-share-logs"> 📣 Deel mijn gelogde maaltijden en drankjes met mijn clubje
-                </label>
-                <p style="font-size: 0.78rem; color: #666; margin: 6px 0 0 0;">Als dit aan staat, krijgt je clubje een berichtje in de chat zodra jij iets logt.</p>
-            </div>
-
             <div class="widget" style="text-align: center;">
                 <h3 style="justify-content: center;">🏆 Takkie & Siep's Vriendjes</h3>
                 <p style="font-size: 0.9rem; color: #666;" id="points-display">Punten: 0 pt</p>
@@ -755,22 +622,19 @@
     </div>
 </div>
 
-<script src="js/state.js?v=20261124f"></script>
-<script src="js/quotes.js?v=20261124f"></script>
-<script src="js/utils.js?v=20261124f"></script>
-<script src="js/auth.js?v=20261124f"></script>
-<script src="js/data.js?v=20261124f"></script>
-<script src="js/meals.js?v=20261124f"></script>
-<script src="js/favorites.js?v=20261124f"></script>
-<script src="js/nutrition-db.js?v=20261124f"></script>
-<script src="js/ai.js?v=20261124f"></script>
-<script src="js/recipes.js?v=20261124f"></script>
-<script src="js/team.js?v=20261124f"></script>
-<script src="js/chat.js?v=20261124f"></script>
-<script src="js/notifications.js?v=20261124f"></script>
-<script src="js/history.js?v=20261124f"></script>
-<script src="js/ui.js?v=20261124f"></script>
-<script src="js/main.js?v=20261124f"></script>
+<script src="js/state.js?v=20261128a"></script>
+<script src="js/quotes.js?v=20261128a"></script>
+<script src="js/utils.js?v=20261128a"></script>
+<script src="js/auth.js?v=20261128a"></script>
+<script src="js/data.js?v=20261128a"></script>
+<script src="js/meals.js?v=20261128a"></script>
+<script src="js/favorites.js?v=20261128a"></script>
+<script src="js/nutrition-db.js?v=20261128a"></script>
+<script src="js/ai.js?v=20261128a"></script>
+<script src="js/recipes.js?v=20261128a"></script>
+<script src="js/history.js?v=20261128a"></script>
+<script src="js/ui.js?v=20261128a"></script>
+<script src="js/main.js?v=20261128a"></script>
 
 </body>
 </html>

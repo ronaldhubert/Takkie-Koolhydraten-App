@@ -124,7 +124,6 @@ async function loadUserData() {
         appState.goals.kcal = profileData.goal_kcal || 2000;
         appState.displayName = profileData.display_name || getDefaultDisplayName();
         appState.petChoice = profileData.pet_choice || localStorage.getItem('takkie_pet_choice') || 'takkie';
-        appState.teamId = profileData.team_id || null;
         if (profileData.gemini_api_key) {
             appState.geminiApiKey = profileData.gemini_api_key.trim();
         }
@@ -163,11 +162,7 @@ async function loadUserData() {
     }
 
     await calculateStreak();
-    await loadTeamData();
     renderApp();
-    registerServiceWorker().then(() => {
-        if ('Notification' in window && Notification.permission === 'granted') subscribeToPush();
-    });
 }
 
 async function addPoints(amount) {
@@ -182,29 +177,12 @@ async function addPoints(amount) {
 
 async function updateWater(amount) {
     if (!currentUser || !appState.dailyLogId) return;
-    const prevWater = appState.water;
     appState.water = amount;
     renderApp();
     await window.supabaseClient
         .from('daily_logs')
         .update({ water: amount })
         .eq('id', appState.dailyLogId);
-
-    if (prevWater < 8 && amount >= 8 && appState.teamId && !isViewingOtherDay()) {
-        const sentKey = `takkie_water_goal_${getTodayString()}_${currentUser.id}`;
-        if (!localStorage.getItem(sentKey)) {
-            localStorage.setItem(sentKey, '1');
-            await sendTeamMessage(
-                'system',
-                `💧 Woef! ${getDefaultDisplayName()} heeft de drinkbak leeg!`,
-                null,
-                'takkie'
-            );
-        }
-    }
-    if (appState.teamId) {
-        refreshTeamMembersCoop();
-    }
 }
 
 async function saveMeal(type, name, carbs, fat, protein) {
@@ -231,17 +209,6 @@ async function saveMeal(type, name, carbs, fat, protein) {
         const isDrink = (type || '').includes('Drank');
         celebrateHomePet(isDrink ? 'drink' : 'meal');
     }
-    if (appState.teamId) {
-        refreshTeamMembersCoop();
-        if (isShareLogsEnabled() && !isViewingOtherDay()) {
-            const kcal = Math.round((Number(carbs) || 0) * 4 + (Number(protein) || 0) * 4 + (Number(fat) || 0) * 9);
-            sendTeamMessage('system', `📝 ${getDefaultDisplayName()} heeft gelogd: ${type} ${name} (${kcal} kcal)`, null, appState.petChoice);
-        }
-    }
-}
-
-function isShareLogsEnabled() {
-    return localStorage.getItem('takkie_share_logs') !== '0';
 }
 
 async function saveRecipe(name, carbs, fat, protein, kcal, ingredients, prep) {

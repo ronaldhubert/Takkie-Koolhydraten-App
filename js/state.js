@@ -11,8 +11,6 @@ let editingMealIndex = null;
 let editingFavoriteIndex = null;
 let previousTabBeforeFavorites = 'home';
 
-let teamRealtimeChannel = null;
-
 let appState = {
     water: 0,
     meals: [],
@@ -28,10 +26,5 @@ let appState = {
     dailyLogId: null,
     geminiApiKey: null,
     displayName: '',
-    petChoice: 'takkie',
-    teamId: null,
-    team: null,
-    teamMembers: [],
-    teamStreak: 0,
-    teamMessages: []
+    petChoice: 'takkie'
 };

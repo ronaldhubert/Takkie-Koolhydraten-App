@@ -7,9 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initMealEvents();
     initFavoriteEvents();
     initRecipeEvents();
-    initTeamEvents();
-    initNotificationEvents();
-    initChatEvents();
     initLogEvents();
     initNutritionSearchEvents();
     initProfileEvents();

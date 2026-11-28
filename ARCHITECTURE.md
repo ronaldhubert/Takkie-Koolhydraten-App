@@ -36,12 +36,9 @@ Alle bestanden in `js/` zijn **klassieke scripts**. Ze delen één globale scope
 | 8 | `js/nutrition-db.js` | Nederlandse voedingsdatabase (RIVM NEVO-online referentie, Open Food Facts zoeker, zelfgroeiende Supabase `food_products` tabel & directe autocomplete, `initNutritionSearchEvents`) |
 | 9 | `js/ai.js` | Gemini AI: interactieve dialoog voor macro-analyse (verankerd op NEVO-cijfers, met vervolgvragen & snelknoppen voor gram, ml, plakjes, aantal), receptgeneratie, lokale fallback |
 | 10 | `js/recipes.js` | Receptenboek: receptpagina, bewerken, verwijderen, "Bedenk een recept" (`initRecipeEvents`) |
-| 11 | `js/team.js` | Clubje: aanmaken, joinen, verlaten, ledenstatus, co-op dashboard, clubje-tabblad (`initTeamEvents`) |
-| 12 | `js/chat.js` | Huiskamer-chat: berichten, privéberichten, SOS, gedeelde recepten, realtime (`initChatEvents`) |
-| 13 | `js/notifications.js` | Meldingen en Web Push (`initNotificationEvents`) |
-| 14 | `js/history.js` | Logboek met grafieken: weken, dagen, dagdetails |
-| 15 | `js/ui.js` | Tabbladen (`switchTab`), quotes tonen, level, sliders, `renderApp` (`initNavEvents`, `initProfileEvents`) |
-| 16 | `js/main.js` | **Laatste.** Roept alle `init...Events()` aan op `DOMContentLoaded` en daarna `checkUser()` |
+| 11 | `js/history.js` | Logboek met grafieken: weken, dagen, dagdetails |
+| 12 | `js/ui.js` | Tabbladen (`switchTab`), quotes tonen, level, sliders, `renderApp` (`initNavEvents`, `initProfileEvents`) |
+| 13 | `js/main.js` | **Laatste.** Roept alle `init...Events()` aan op `DOMContentLoaded` en daarna `checkUser()` |
 
 Functies worden pas tijdens het gebruik aangeroepen, dus de volgorde doet er vooral toe voor top-level `let`/`const` en voor `main.js`, dat als laatste moet staan.
 

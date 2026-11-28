@@ -350,12 +350,4 @@ function initRecipeEvents() {
     if (document.getElementById('btn-update-recipe')) {
         document.getElementById('btn-update-recipe').addEventListener('click', saveEditedRecipe);
     }
-
-    if (document.getElementById('btn-share-recipe-team')) {
-        document.getElementById('btn-share-recipe-team').addEventListener('click', () => {
-            if (currentRecipeIndex !== null) {
-                window.shareRecipeWithTeam(currentRecipeIndex);
-            }
-        });
-    }
 }

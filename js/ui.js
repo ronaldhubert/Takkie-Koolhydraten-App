@@ -27,13 +27,6 @@ function switchTab(tabId) {
     if (tabId === 'history') {
         renderHistory();
     }
-    if (tabId === 'team') {
-        const badgeEl = document.getElementById('nav-team-badge');
-        if (badgeEl) badgeEl.style.display = 'none';
-        if (appState.teamId) {
-            refreshTeamMembersCoop();
-        }
-    }
 
     let navTabId = tabId;
     if (tabId === 'recipe-detail' || tabId === 'add-recipe' || tabId === 'edit-recipe') navTabId = 'recipes';
@@ -317,7 +310,6 @@ function renderApp() {
             "<div class='recipe-title'>" + escapeHtml(r.name) + "</div>" +
             "<div class='recipe-macros'>" + escapeHtml(r.carbs) + " • " + escapeHtml(r.fat) + " • " + escapeHtml(r.protein) + " • " + escapeHtml(r.kcal) + "</div>" +
             "<div style='margin-top: 6px;'>" +
-            "<button onclick='shareRecipeWithTeam(" + idx + ", event)' style='background:none; border:none; color:#1b4332; cursor:pointer; font-size:0.75rem; font-family:inherit; font-weight:700; padding:0; margin-right:12px;'>🐾 Deel met clubje</button>" +
             "<button onclick='openEditRecipe(" + idx + ", \"recipes\", event)' style='background:none; border:none; color:var(--siep-blue); cursor:pointer; font-size:0.75rem; font-family:inherit; font-weight:700; padding:0; margin-right:12px;'>✏️ Bewerken</button>" +
             "<button onclick='deleteRecipe(" + idx + ", event)' style='background:none; border:none; color:var(--takkie-red); cursor:pointer; font-size:0.75rem; font-family:inherit; font-weight:600; padding:0;'>🗑️ Verwijderen</button>" +
             "</div>" +
@@ -427,8 +419,6 @@ function renderApp() {
         yesterdayOptions += "<option value='' disabled>Geen hapjes van gisteren</option>";
     }
     if (document.getElementById('btn-repeat')) document.getElementById('btn-repeat').innerHTML = yesterdayOptions;
-
-    renderTeamSection();
 }
 
 function initNavEvents() {
@@ -558,14 +548,6 @@ function initNavEvents() {
 }
 
 function initProfileEvents() {
-    if (document.getElementById('setting-share-logs')) {
-        const shareBox = document.getElementById('setting-share-logs');
-        shareBox.checked = isShareLogsEnabled();
-        shareBox.addEventListener('change', () => {
-            localStorage.setItem('takkie_share_logs', shareBox.checked ? '1' : '0');
-        });
-    }
-
     if (document.getElementById('btn-new-quote')) {
         document.getElementById('btn-new-quote').addEventListener('click', getRandomQuote);
     }
